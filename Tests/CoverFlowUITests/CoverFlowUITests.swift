@@ -419,17 +419,24 @@ struct CoverFlowUITests {
         }
     }
 
-    @Test
-    func scrollOffsetConversion() {
+    @Test(arguments: [1.0, 2.0])
+    func scrollOffsetConversion(displayScale: Double) {
         let metrics = CoverFlowLayout(
-            viewport: CGSize(width: 1120, height: 583.2578125), captionFrame: nil)
-        let layout = CoverFlowScrollLayout(metrics: metrics, count: 13)
+            viewport: CGSize(width: 720, height: 326),
+            captionFrame: CGRect(x: 0, y: 45, width: 0, height: 48))
+        let layout = CoverFlowScrollLayout(metrics: metrics, count: 13, displayScale: displayScale)
         let center = layout.offset(for: 6)
         let between = center + layout.step / 4
 
+        #expect(abs(layout.step - metrics.scrollStep) <= 0.5 / displayScale)
+        for index in 0..<layout.count {
+            let offset = layout.offset(for: index)
+            #expect(offset * displayScale == (offset * displayScale).rounded())
+            #expect(layout.position(at: offset) == Double(index))
+        }
         #expect(layout.position(at: -layout.step) == 0)
-        #expect(layout.position(at: center - 0.5) == 6)
-        #expect(layout.position(at: center + 0.5) == 6)
+        #expect(layout.position(at: center - 0.5) < 6)
+        #expect(layout.position(at: center + 0.5) > 6)
         #expect(abs(layout.position(at: between) - 6.25) < 1e-8)
         #expect(layout.nearestIndex(at: between) == 6)
         #expect(layout.nearestIndex(at: center + 0.75 * layout.step) == 7)
@@ -455,7 +462,7 @@ struct CoverFlowUITests {
     func scrollSnapRespectsDirectionAndBounds() {
         let metrics = CoverFlowLayout(
             viewport: CGSize(width: 1120, height: 583), captionFrame: nil)
-        let layout = CoverFlowScrollLayout(metrics: metrics, count: 13)
+        let layout = CoverFlowScrollLayout(metrics: metrics, count: 13, displayScale: 2)
         let pitch = layout.step
         let target = CoverFlowSnapBehavior(layout: { layout }, offset: { 6.2 * pitch })
 

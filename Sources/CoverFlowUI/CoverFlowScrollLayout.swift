@@ -3,10 +3,11 @@ struct CoverFlowScrollLayout {
     let count: Int
     let step: Double
 
-    init(metrics: CoverFlowLayout, count: Int) {
+    init(metrics: CoverFlowLayout, count: Int, displayScale: Double) {
         self.metrics = metrics
         self.count = count
-        self.step = metrics.scrollStep
+        // Give the native scroll view an exact backing-pixel destination for every cover.
+        self.step = (metrics.scrollStep * displayScale).rounded() / displayScale
     }
 
     var maximumOffset: Double { self.offset(for: max(0, self.count - 1)) }
@@ -21,15 +22,10 @@ struct CoverFlowScrollLayout {
     }
 
     func nearestIndex(at offset: Double) -> Int {
-        Int((self.clampedOffset(offset) / self.step).rounded())
+        Int(self.position(at: offset).rounded())
     }
 
     func position(at offset: Double) -> Double {
-        let offset = self.clampedOffset(offset)
-        let position = offset / self.step
-        let nearest = position.rounded()
-
-        // ScrollView can round its resting offset to a backing pixel.
-        return abs(offset - nearest * self.step) < 0.75 ? nearest : position
+        self.clampedOffset(offset) / self.step
     }
 }

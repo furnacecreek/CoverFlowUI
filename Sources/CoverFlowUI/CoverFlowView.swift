@@ -19,6 +19,7 @@ public struct CoverFlowView<Item, ID: Hashable, Content: View>: View {
     private var searchKey: ((Item) -> String)?
     private let content: CoverFlowContent<Item, Content>
 
+    @Environment(\.displayScale) private var displayScale
     @State private var scrollPosition = ScrollPosition()
     @State private var interaction = CoverFlowInteractionState()
     @State private var captionHeight: Double = 0
@@ -126,9 +127,10 @@ public struct CoverFlowView<Item, ID: Hashable, Content: View>: View {
                 captionFrame: captionFrame,
                 configuration: self.configuration
             )
-            let layout = CoverFlowScrollLayout(metrics: metrics, count: self.items.count)
+            let layout = CoverFlowScrollLayout(
+                metrics: metrics, count: self.items.count, displayScale: self.displayScale)
             let inputs = LayoutInputs(
-                viewport: geometry.size,
+                viewport: geometry.size, displayScale: self.displayScale,
                 ids: self.items.map { $0[keyPath: self.id] },
                 configuration: self.configuration,
                 captionFrame: captionFrame
@@ -378,6 +380,7 @@ private extension CoverFlowView {
 
     struct LayoutInputs: Equatable {
         let viewport: CGSize
+        let displayScale: CGFloat
         let ids: [ID]
         let configuration: CoverFlowConfiguration
         let captionFrame: CGRect?
